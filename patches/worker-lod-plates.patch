@@ -1,0 +1,15 @@
+--- a/dist/Worker/worker.mjs
++++ b/dist/Worker/worker.mjs
+@@ -32218,6 +32218,12 @@ const _VirtualTilesController = class _VirtualTilesController {
+       this.initSampleLod(i);
+       TransformHelper.getBox(this._temp.representation, this._temp.box);
+       this._sampleLodSize[i] = BoxUtils.getWidth(this._temp.box);
++      // Patch: a plate (smallest box dimension under a tenth of the middle one) keeps its geometry. Only a bar-like
++      // sample becomes a line when its middle dimension is thin on screen; Infinity never is.
++      const size = this._temp.box.getSize(this._temp.vector);
++      if (Math.min(size.x, size.y, size.z) < 0.1 * this._sampleLodSize[i]) {
++        this._sampleLodSize[i] = Infinity;
++      }
+     }
+   }
+   setupTileVisibilityAndHighlight() {

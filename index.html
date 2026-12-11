@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>That Open Fragments: thin plates turn into LOD lines</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #fff;
+        font: 13px/1.4 system-ui, sans-serif;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+      #bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 12px;
+        border-bottom: 1px solid #ccc;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      #seek {
+        width: 220px;
+      }
+      #readout {
+        font: 12px/1.4 ui-monospace, monospace;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #panes {
+        flex: 1;
+        display: flex;
+        min-height: 0;
+      }
+      .pane {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+      }
+      .pane + .pane {
+        border-left: 1px solid #ccc;
+      }
+      .viewer {
+        position: absolute;
+        inset: 0;
+      }
+      .panel {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        padding: 8px 10px;
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        pointer-events: none;
+      }
+      .label {
+        font-weight: 700;
+        font-size: 16px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        color: #fff;
+        display: inline-block;
+        margin-bottom: 6px;
+      }
+      .stock .label {
+        background: #b3261e;
+      }
+      .patched .label {
+        background: #1e7b34;
+      }
+      .stats {
+        margin: 0;
+        white-space: pre;
+        font: 12px/1.45 ui-monospace, monospace;
+      }
+      .magnifier {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        margin: 0;
+        padding: 6px;
+        background: #fff;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        pointer-events: none;
+      }
+      .lens {
+        display: block;
+        image-rendering: pixelated;
+      }
+      .lens-label {
+        font-size: 11px;
+        color: #555;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="bar">
+      <button id="pause" type="button">Pause</button>
+      <input id="seek" type="range" min="0" max="16" step="0.01" value="0" aria-label="Position in the zoom cycle" />
+      <button id="reset" type="button">Reset counts</button>
+      <span id="readout">Loading the IFC…</span>
+    </div>
+    <div id="panes"></div>
+    <template id="pane">
+      <div class="pane">
+        <div class="viewer"></div>
+        <figure class="magnifier" hidden>
+          <canvas class="lens"></canvas>
+          <figcaption class="lens-label"></figcaption>
+        </figure>
+        <div class="panel">
+          <div class="label"></div>
+          <pre class="stats">Loading…</pre>
+        </div>
+      </div>
+    </template>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

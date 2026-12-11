@@ -1,0 +1,6 @@
+node_modules/
+dist/
+tools/.venv/
+# written by scripts/prepare.mjs
+public/worker/
+public/web-ifc/
