@@ -10,13 +10,14 @@ A small reproduction for `@thatopen/fragments` 3.6.1 (with `@thatopen/components
 The Fragments worker draws a sample as a 2 px line stand-in once the middle dimension of its bounding box is thin on
 screen (`fetchLodLevel` in `dist/Worker/worker.mjs`; `virtual-tiles-controller.ts` in the source). That suits bars:
 posts, rails, mullions. Flat plates hit the same rule: a façade fin 2 cm × 40 cm × 3 m has a middle dimension of 40 cm,
-so from some distance on it becomes a line. While the camera zooms, the fins near that distance switch between plate
-and line, and a row of them flickers as a band of lines.
+so from some distance on it becomes a line. Each fin switches on its own distance from the camera. Seen at an angle,
+the near fins of a row are plates and the far ones lines, and while the camera moves the boundary between them runs
+along the row: fin after fin switches, one way when the camera comes closer and back when it moves away.
 
 The model (`public/facade-fins.ifc`, written by `tools/make_ifc.py`):
 
-- a grey wall, 50 m long, three storeys high;
-- orange fins (`IfcPlate`), 2 cm thick, 40 cm deep, 3 m high, 50 cm apart, 100 per storey on three storeys;
+- a grey wall, 120 m long, three storeys high;
+- orange fins (`IfcPlate`), 2 cm thick, 40 cm deep, 3 m high, 50 cm apart, 240 per storey on three storeys;
 - for contrast, a blue railing (`IfcMember`) of 3 cm round posts and a 4 cm square handrail. Bars that thin are what the
   line stand-in is for; they become lines with either worker.
 
@@ -32,14 +33,17 @@ the left runs the stock Fragments worker, **PATCHED** on the right a copy with t
 `Components` instance and `FragmentsManager`. The two cameras move together: orbit, pan or zoom in either viewer and the
 other one shows the same view in the same frame.
 
-The camera zooms back and forth across the distance where the fins turn into lines, with a slight orbit. The bar at the
-top has Pause/Play, a slider for the position in the 16 s zoom cycle, FPS, the camera distance and the distance beyond
-which the stock worker draws the fins as lines. Moving the camera by hand pauses the cycle; Play resumes it.
+The camera looks along the façade from 6 m above the ground, at 21° to 29° to the wall, towards the middle of the
+row. The line distance is the distance beyond which the stock worker draws a fin as a line, 111 m in a window 1280 px
+wide. In a 16 s cycle the camera backs away from 0.77 to 1.22 times the line distance from that point and comes back
+while the angle swings, so the boundary between plates and lines travels about 55 m along the row and back. The bar at the top has Pause/Play, a slider for the position in the cycle,
+FPS, the line distance, how many fins the stock rule draws as lines and where on the middle storey they start. Moving
+the camera by hand pauses the cycle; Play resumes it.
 
 Each viewer shows its flipped pixels per frame: pixels that change from frame A to B and back in C. Flips on orange
-pixels count for the fins, on blue ones for the bars. Each completed zoom cycle adds a row: mean per frame, the cycle's
-worst frame, and the mean over the frames with the camera at 0.95 to 1.3 times the line distance, where the fins cross
-it. The magnifier at the bottom right of each viewer shows its canvas pixels scaled up.
+pixels count for the fins, on blue ones for the bars; the fin count covers the whole row. Each completed cycle adds a
+row: mean per frame and the cycle's worst frame. The magnifier at the bottom right of each viewer shows the stretch of
+the row the boundary crosses, its canvas pixels scaled up.
 
 `?only=stock` or `?only=patched` shows one viewer, full width.
 
@@ -48,29 +52,31 @@ the model and the camera, and for both `pause()`, `seek(seconds)` and `reset()`.
 
 ## What to look at
 
-78 m: the fins are plates in both viewers.
+13 % into the cycle: the stock worker draws the fins from 82 m along the row on as lines, the flat orange block at the
+far end. The patched worker keeps them as plates.
 
-![STOCK and PATCHED side by side, 78 m](docs/side-by-side-78m.jpg)
+![STOCK and PATCHED side by side, lines from 82 m along the row](docs/side-by-side-lines-from-82m.jpg)
 
-133 m: the stock worker draws the fins as lines.
+41 % into the cycle, the camera further away: the lines start at 38 m.
 
-![STOCK and PATCHED side by side, 133 m](docs/side-by-side-133m.jpg)
+![STOCK and PATCHED side by side, lines from 38 m along the row](docs/side-by-side-lines-from-38m.jpg)
 
-At 133 m the stock worker draws every fin as a 2 px line: the row turns into a solid orange band and the gaps between
-the storeys close. The patched worker keeps the plates. The blue railing is a band of lines in both.
+Run the cycle and watch the left magnifier: the edge of the orange block moves along the row, fin by fin, out and
+back. The right one stays plates. The blue railing is lines in both viewers.
 
-I measured on a Mac in Chrome, window 1280 × 717, device pixel ratio 1, 120 FPS, mean of four cycles. Both viewers run
-at once, each on a 640 × 683 canvas, so the numbers are lower than with one viewer on the whole window. Flipped pixels
-per frame:
+I measured on a Mac in Chrome, window 1280 × 782, device pixel ratio 1, 60 FPS, four cycles. Both viewers run at once,
+each on a 640 × 748 canvas. Flipped pixels per frame:
 
-| worker | fins, mean | fins, worst frame | fins near the line distance | bars |
-| --- | --- | --- | --- | --- |
-| stock | 184 | 750 | 408 | 8 |
-| patched | 141 | 369 | 230 | 8 |
+| worker | fins, mean | fins, worst frame | bars |
+| --- | --- | --- | --- |
+| stock | 248 | 932 | 79 |
+| patched | 248 | 932 | 79 |
 
-Under 0.95 times the line distance both workers draw the same plates and flip the same number of pixels; the
-difference is all in the frames where the fins cross the threshold. What remains with the patched worker is ordinary
-aliasing of thin plates in motion.
+The flip count does not tell the two workers apart in this view. Frame by frame the two viewers differ by under 2
+flipped pixels on average. A fin crosses the line distance once on the way in and once on the way out, so it changes
+colour once each time and does not flip back within three frames. The flips that remain on both sides are ordinary
+aliasing of thin plates and bars in motion. What the stock worker adds is the moving boundary itself, which the
+screenshots and the magnifier show.
 
 ## The patch
 

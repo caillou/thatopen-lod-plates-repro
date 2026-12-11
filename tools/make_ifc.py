@@ -1,4 +1,4 @@
-"""Writes public/facade-fins.ifc: a 50 m wall with rows of thin facade fins (IfcPlate) in front of it,
+"""Writes public/facade-fins.ifc: a 120 m wall with rows of thin facade fins (IfcPlate) in front of it,
 one row per storey, and a railing of thin bars (IfcMember) in front of the fins.
 
 Run: tools/.venv/bin/python tools/make_ifc.py
@@ -17,7 +17,7 @@ import ifcopenshell.api.style
 import ifcopenshell.api.type
 import ifcopenshell.api.unit
 
-WALL_LENGTH = 50.0
+WALL_LENGTH = 120.0
 WALL_THICKNESS = 0.3
 STOREYS = 3
 STOREY_HEIGHT = 3.2
